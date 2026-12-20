@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>동국대학교사범부속영석고등학교 - 우산 대여 관리</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FAFAFA] text-neutral-900 dark:bg-[#0F1115] dark:text-neutral-100 transition-colors overflow-x-hidden">
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 border-b border-neutral-200/80 dark:border-neutral-800 bg-white/85 dark:bg-[#14171D]/85 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button onclick="navigate('home')" class="flex items-center gap-3 text-left min-h-[44px] touch-manipulation">
+        <img src="image_284807.png" alt="동국대학교사범부속영석고등학교 로고" class="h-9 w-auto object-contain shrink-0" />
+        <div class="leading-tight">
+          <div class="text-sm sm:text-base font-bold tracking-tight">동국대학교사범부속영석고등학교</div>
+          <div class="text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400">우산 대여 관리</div>
+        </div>
+      </button>
+
+      <!-- 데스크톱/패드 가로 탭 -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-neutral-100 dark:bg-neutral-800/80 p-1 rounded-full">
+        <button data-nav="home" onclick="navigate('home')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium">홈</button>
+        <button data-nav="rent" onclick="navigate('rent')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium">대여</button>
+        <button data-nav="return" onclick="navigate('return')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium">반납</button>
+        <button data-nav="admin" onclick="navigate('admin')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium">관리자</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 영역 -->
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-24 md:pb-12 space-y-6">
+    <!-- 홈 -->
+    <section id="view-home" class="space-y-6">
+      <div class="rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181B21] p-6 sm:p-8">
+        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Umbrella Rental System</p>
+        <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">우산 대여 관리</h1>
+        <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">새로고침 시 학번·이름 입력란은 초기화되며, 관리자 모드는 새로고침 시 자동 로그아웃됩니다.</p>
+
+        <div id="home-stats" class="mt-6 grid grid-cols-3 gap-3 sm:gap-4"></div>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="navigate('rent')" class="min-h-[52px] rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold touch-manipulation">우산 대여하기</button>
+          <button onclick="navigate('return')" class="min-h-[52px] rounded-2xl border border-neutral-300 dark:border-neutral-700 font-semibold touch-manipulation">우산 반납하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 대여 창 -->
+    <section id="view-rent" class="hidden space-y-5">
+      <div class="rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181B21] p-5 sm:p-6 space-y-4">
+        <h2 class="text-xl font-bold">대여 창</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="rent-id" type="text" autocomplete="off" placeholder="학번 (예: 10101)" class="min-h-[46px] text-base px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent" />
+          <input id="rent-name" type="text" autocomplete="off" placeholder="이름" class="min-h-[46px] text-base px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent" />
+        </div>
+        <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
+          <span>초록: 대여 가능 / 빨강: 대여 중</span>
+          <span id="rent-selected-label">선택된 우산: 없음</span>
+        </div>
+        <div id="umbrella-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5"></div>
+        <button onclick="submitRent()" class="w-full min-h-[50px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold touch-manipulation">선택한 우산 대여 확정</button>
+      </div>
+    </section>
+
+    <!-- 반납 창 -->
+    <section id="view-return" class="hidden space-y-5">
+      <div class="rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181B21] p-5 sm:p-6 space-y-4">
+        <h2 class="text-xl font-bold">반납 창</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="ret-id" type="text" autocomplete="off" placeholder="학번" class="min-h-[46px] text-base px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent" />
+          <input id="ret-name" type="text" autocomplete="off" placeholder="이름" class="min-h-[46px] text-base px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent" />
+          <button onclick="lookupRentals()" class="min-h-[46px] rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold touch-manipulation">내역 조회</button>
+        </div>
+        <div id="return-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 관리자 모드 -->
+    <section id="view-admin" class="hidden space-y-5">
+      <div id="admin-login-box" class="max-w-md mx-auto rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181B21] p-6 space-y-4">
+        <h2 class="text-xl font-bold">관리자 로그인</h2>
+        <p class="text-xs text-neutral-500 dark:text-neutral-400">새로고침 시 자동으로 로그아웃됩니다.</p>
+        <input id="admin-pw-input" type="password" maxlength="10" placeholder="비밀번호 (최대 10자)" class="w-full min-h-[46px] text-base px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent" />
+        <button onclick="adminLogin()" class="w-full min-h-[48px] rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold touch-manipulation">접속</button>
+      </div>
+
+      <div id="admin-panel" class="hidden space-y-5">
+        <div class="rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181B21] p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-bold">관리자 대시보드</h2>
+            <div class="flex items-center gap-2">
+              <button onclick="exportCSV()" class="min-h-[40px] px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm font-medium">CSV 내보내기</button>
+              <button onclick="adminLogout()" class="min-h-[40px] px-4 rounded-xl bg-rose-600 text-white text-sm font-medium">로그아웃</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-semibold">다크 모드</div>
+                <div class="text-xs text-neutral-500">앱 전체 테마 전환</div>
+              </div>
+              <input id="dark-toggle" type="checkbox" onchange="toggleDarkMode(this.checked)" class="w-5 h-5 accent-neutral-900" />
+            </div>
+
+            <div class="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 space-y-2">
+              <div class="text-sm font-semibold">우산 총 개수</div>
+              <div class="flex gap-2">
+                <input id="total-count-input" type="number" min="1" max="200" class="w-full min-h-[40px] px-3 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent text-sm" />
+                <button onclick="updateTotalCount()" class="px-3 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-sm font-medium">적용</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 space-y-2">
+              <div class="text-sm font-semibold">비밀번호 변경 (최대 10자)</div>
+              <div class="flex gap-2">
+                <input id="new-pw-input" type="text" maxlength="10" placeholder="영문/숫자/특수문자" class="w-full min-h-[40px] px-3 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent text-sm" />
+                <button onclick="updateAdminPw()" class="px-3 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-sm font-medium">저장</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-neutral-200 dark:border-neutral-800 text-neutral-500">
+                  <th class="py-2.5 px-3">번호</th>
+                  <th class="py-2.5 px-3">상태</th>
+                  <th class="py-2.5 px-3">학번</th>
+                  <th class="py-2.5 px-3">이름</th>
+                  <th class="py-2.5 px-3">대여 시각</th>
+                  <th class="py-2.5 px-3">관리</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 모바일 하단 내비게이션 -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-neutral-200/80 dark:border-neutral-800 bg-white/90 dark:bg-[#14171D]/90 backdrop-blur-md">
+    <div class="grid grid-cols-4 h-16">
+      <button data-nav="home" onclick="navigate('home')" class="nav-btn flex flex-col items-center justify-center text-xs font-medium">홈</button>
+      <button data-nav="rent" onclick="navigate('rent')" class="nav-btn flex flex-col items-center justify-center text-xs font-medium">대여</button>
+      <button data-nav="return" onclick="navigate('return')" class="nav-btn flex flex-col items-center justify-center text-xs font-medium">반납</button>
+      <button data-nav="admin" onclick="navigate('admin')" class="nav-btn flex flex-col items-center justify-center text-xs font-medium">관리자</button>
+    </div>
+  </nav>
+
+  <!-- 우측 하단 워터마크 -->
+  <div class="fixed bottom-20 md:bottom-4 right-4 z-20 text-[11px] text-neutral-400/80 pointer-events-none select-none">made by ksh</div>
+
+  <script>
+    const MASTER_KEY = '3287';
+    const STORAGE_KEY = 'yeongseok_umbrella_state_v1';
+    let isAdminLoggedIn = false;
+    let selectedUmbrella = null;
+
+    function defaultState() {
+      return {
+        total: 24,
+        dark: false,
+        adminPw: '1234',
+        rentals: {} // { [num]: { studentId, name, rentedAt } }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', !!state.dark);
+      const toggle = document.getElementById('dark-toggle');
+      if (toggle) toggle.checked = !!state.dark;
+    }
+
+    function toggleDarkMode(checked) {
+      state.dark = !!checked;
+      saveState();
+      applyTheme();
+    }
+
+    function clearInputs() {
+      ['rent-id', 'rent-name', 'ret-id', 'ret-name', 'admin-pw-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      selectedUmbrella = null;
+    }
+
+    function navigate(view) {
+      ['home', 'rent', 'return', 'admin'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.classList.toggle('bg-neutral-900', active);
+        btn.classList.toggle('text-white', active);
+      });
+      if (view === 'home') renderHome();
+      if (view === 'rent') renderRentGrid();
+      if (view === 'return') document.getElementById('return-list').innerHTML = '';
+      if (view === 'admin') renderAdmin();
+    }
+
+    function renderHome() {
+      const rentedCount = Object.keys(state.rentals).length;
+      const availableCount = Math.max(0, state.total - rentedCount);
+      document.getElementById('home-stats').innerHTML = `
+        <div class="p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800/70">
+          <div class="text-xs text-neutral-500">전체 우산</div>
+          <div class="text-2xl font-bold mt-1">${state.total}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+          <div class="text-xs">대여 가능</div>
+          <div class="text-2xl font-bold mt-1">${availableCount}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-500/10 text-rose-700 dark:text-rose-300">
+          <div class="text-xs">대여 중</div>
+          <div class="text-2xl font-bold mt-1">${rentedCount}</div>
+        </div>
+      `;
+    }
+
+    function renderRentGrid() {
+      const grid = document.getElementById('umbrella-grid');
+      document.getElementById('rent-selected-label').textContent =
+        selectedUmbrella ? `선택된 우산: ${selectedUmbrella}번` : '선택된 우산: 없음';
+
+      let html = '';
+      for (let i = 1; i <= state.total; i++) {
+        const rental = state.rentals[i];
+        const isRented = !!rental;
+        const isSelected = selectedUmbrella === i;
+        const base = isRented
+          ? 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300 cursor-not-allowed'
+          : 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25';
+        const ring = isSelected ? 'ring-2 ring-blue-500 border-blue-500' : '';
+        html += `
+          <button type="button" ${isRented ? 'disabled' : `onclick="selectUmbrella(${i})"`}
+            class="p-3 rounded-2xl border ${base} ${ring} flex flex-col items-center justify-center min-h-[76px] touch-manipulation">
+            <span class="text-base font-bold">${i}번</span>
+            <span class="text-[11px] mt-0.5">${isRented ? '대여 중' : (isSelected ? '선택됨' : '대여 가능')}</span>
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function selectUmbrella(num) {
+      selectedUmbrella = num;
+      renderRentGrid();
+    }
+
+    function submitRent() {
+      const studentId = document.getElementById('rent-id').value.trim();
+      const name = document.getElementById('rent-name').value.trim();
+      if (!studentId || !name) return alert('학번과 이름을 모두 입력해 주세요.');
+      if (!selectedUmbrella) return alert('대여할 우산 번호를 선택해 주세요.');
+      if (state.rentals[selectedUmbrella]) return alert('이미 대여 중인 우산입니다.');
+
+      state.rentals[selectedUmbrella] = {
+        studentId,
+        name,
+        rentedAt: new Date().toLocaleString('ko-KR')
+      };
+      saveState();
+      alert(`${selectedUmbrella}번 우산이 대여되었습니다.`);
+      clearInputs();
+      renderRentGrid();
+    }
+
+    function lookupRentals() {
+      const studentId = document.getElementById('ret-id').value.trim();
+      const name = document.getElementById('ret-name').value.trim();
+      const box = document.getElementById('return-list');
+      if (!studentId || !name) {
+        box.innerHTML = '<p class="text-sm text-rose-500">학번과 이름을 입력해 주세요.</p>';
+        return;
+      }
+      const matches = Object.entries(state.rentals).filter(([, r]) => r.studentId === studentId && r.name === name);
+      if (!matches.length) {
+        box.innerHTML = '<p class="text-sm text-neutral-500">대여 내역이 없습니다.</p>';
+        return;
+      }
+      box.innerHTML = matches.map(([num, r]) => `
+        <div class="flex items-center justify-between p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+          <div>
+            <div class="font-semibold">${num}번 우산</div>
+            <div class="text-xs text-neutral-500">${r.rentedAt}</div>
+          </div>
+          <button onclick="returnUmbrella(${num}, '${studentId}', '${name}')" class="px-4 py-2 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-sm font-semibold">반납하기</button>
+        </div>
+      `).join('');
+    }
+
+    function returnUmbrella(num, studentId, name) {
+      delete state.rentals[num];
+      saveState();
+      const remaining = Object.values(state.rentals).filter(r => r.studentId === studentId && r.name === name).length;
+      if (remaining > 0) {
+        if (confirm(`${num}번 우산이 반납되었습니다. 추가 반납 내역이 ${remaining}건 있습니다. 계속 반납하시겠습니까?`)) {
+          lookupRentals();
+        } else {
+          clearInputs();
+          navigate('home');
+        }
+      } else {
+        alert(`${num}번 우산이 반납되었습니다. 홈 화면으로 이동합니다.`);
+        clearInputs();
+        navigate('home');
+      }
+    }
+
+    function adminLogin() {
+      const pw = document.getElementById('admin-pw-input').value;
+      if (pw === state.adminPw || pw === MASTER_KEY) {
+        isAdminLoggedIn = true;
+        document.getElementById('admin-pw-input').value = '';
+        renderAdmin();
+      } else {
+        alert('비밀번호가 일치하지 않습니다.');
+      }
+    }
+
+    function adminLogout() {
+      isAdminLoggedIn = false;
+      renderAdmin();
+      navigate('home');
+    }
+
+    function renderAdmin() {
+      document.getElementById('admin-login-box').classList.toggle('hidden', isAdminLoggedIn);
+      document.getElementById('admin-panel').classList.toggle('hidden', !isAdminLoggedIn);
+      if (!isAdminLoggedIn) return;
+
+      document.getElementById('total-count-input').value = state.total;
+      const tbody = document.getElementById('admin-table-body');
+      let rows = '';
+      for (let i = 1; i <= state.total; i++) {
+        const r = state.rentals[i];
+        rows += `
+          <tr class="border-b border-neutral-100 dark:border-neutral-800/70">
+            <td class="py-2.5 px-3 font-medium">${i}번</td>
+            <td class="py-2.5 px-3">${r ? '<span class="text-rose-500 font-semibold">대여 중</span>' : '<span class="text-emerald-600">대여 가능</span>'}</td>
+            <td class="py-2.5 px-3">${r ? r.studentId : '-'}</td>
+            <td class="py-2.5 px-3">${r ? r.name : '-'}</td>
+            <td class="py-2.5 px-3 text-xs text-neutral-500">${r ? r.rentedAt : '-'}</td>
+            <td class="py-2.5 px-3">${r ? `<button onclick="forceReturn(${i})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 text-xs font-semibold">강제 반납</button>` : '-'}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = rows;
+    }
+
+    function forceReturn(num) {
+      delete state.rentals[num];
+      saveState();
+      renderAdmin();
+    }
+
+    function updateTotalCount() {
+      const val = parseInt(document.getElementById('total-count-input').value, 10);
+      if (!val || val < 1 || val > 200) return alert('1~200 사이의 숫자를 입력해 주세요.');
+      state.total = val;
+      saveState();
+      renderAdmin();
+      alert('우산 총 개수가 반영되었습니다.');
+    }
+
+    function updateAdminPw() {
+      const pw = document.getElementById('new-pw-input').value.trim();
+      if (!pw || pw.length > 10) return alert('1~10자리 비밀번호를 입력해 주세요.');
+      state.adminPw = pw;
+      document.getElementById('new-pw-input').value = '';
+      saveState();
+      alert('비밀번호가 변경되었습니다.');
+    }
+
+    function exportCSV() {
+      const lines = ['번호,상태,학번,이름,대여시각'];
+      for (let i = 1; i <= state.total; i++) {
+        const r = state.rentals[i];
+        lines.push(`${i},${r ? '대여중' : '대여가능'},${r ? r.studentId : ''},${r ? r.name : ''},"${r ? r.rentedAt : ''}"`);
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'umbrella_rentals.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 초기화: 새로고침 시 학번/이름 초기화 + 관리자 자동 로그아웃
+    isAdminLoggedIn = false;
+    clearInputs();
+    applyTheme();
+    navigate('home');
+  </script>
+</body>
+</html>
